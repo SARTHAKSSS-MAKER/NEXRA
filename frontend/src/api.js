@@ -1,92 +1,76 @@
-const API_URL = "http://127.0.0.1:8000"
+export const API_BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 
-async function request(endpoint, options = {}) {
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
+async function request(path, options = {}) {
+  const res = await fetch(`${API_BASE}${path}`, {
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
       ...(options.headers || {}),
     },
-  })
+    ...options,
+  });
 
-  if (!response.ok) {
-    throw new Error(`API request failed: ${response.status}`)
+  const contentType = res.headers.get('content-type') || '';
+  const data = contentType.includes('application/json') ? await res.json() : await res.text();
+
+  if (!res.ok) {
+    const detail = typeof data === 'object' && data?.detail ? data.detail : `Request failed (${res.status})`;
+    throw new Error(detail);
   }
-
-  return response.json()
+  return data;
 }
 
-export const getHealth = () => {
-  return request("/api/health")
-}
+export const nexraApi = {
+  health: () => request('/api/health'),
+  getDashboard: () => request('/api/dashboard'),
 
-export const getTransactions = () => {
-  return request("/api/transactions")
-}
-
-export const getAlerts = () => {
-  return request("/api/alerts")
-}
-
-export const getModels = () => {
-  return request("/api/models")
-}
-
-export const getReports = () => {
-  return request("/api/reports")
-}
-
-export const getRisk = () => {
-  return request("/api/risk")
-}
-
-export const getDashboard = () => {
-  return request("/api/dashboard")
-}
-
-export const getSettings = () => {
-  return request("/api/settings")
-}
-export const updateSettings = (settings) => {
-  return request("/api/settings", {
-    method: "PUT",
-    body: JSON.stringify(settings),
-  })
-}
-
-export const getDashboardData = async () => {
-  const [
-    dashboard,
-    transactions,
-    alerts,
-    risk,
-  ] = await Promise.all([
-    getDashboard(),
-    getTransactions(),
-    getAlerts(),
-    getRisk(),
-  ])
-
-  return {
-    dashboard,
-    transactions,
-    alerts,
-    risk,
-  }
-}
-
-export const predictFraud = (features) => {
-  return request("/api/predict", {
-    method: "POST",
-    body: JSON.stringify({
-      features,
+  streamNext: (mode = 'mixed', count = 1) =>
+    request('/api/stream/next', {
+      method: 'POST',
+      body: JSON.stringify({ mode, count }),
     }),
-  })
-}
-export const getTestTransactions = () => {
-  return request("/api/test-transactions")
-}
 
-export const getEvaluation = () => {
-  return request("/api/evaluate")
-}
+  getSamples: (label = 'all', limit = 30) =>
+    request(`/api/samples?label=${encodeURIComponent(label)}&limit=${limit}`),
+
+  predictSingle: (features, source = 'Single Scan', actual_label = null) =>
+    request('/api/predict', {
+      method: 'POST',
+      body: JSON.stringify({ features, source, actual_label }),
+    }),
+
+  predictBatchCsv: (csv_text, max_rows = 100) =>
+    request('/api/predict/batch', {
+      method: 'POST',
+      body: JSON.stringify({ csv_text, max_rows }),
+    }),
+
+  getTransactions: (status = '', limit = 50) => {
+    const params = new URLSearchParams({ limit: String(limit) });
+    if (status) params.set('status', status);
+    return request(`/api/transactions?${params.toString()}`);
+  },
+
+  clearTransactions: () => request('/api/transactions', { method: 'DELETE' }),
+
+  getAlerts: (analystStatus = '') => {
+    const q = analystStatus ? `?analyst_status=${encodeURIComponent(analystStatus)}` : '';
+    return request(`/api/alerts${q}`);
+  },
+
+  resolveAlert: (transactionId, analyst_status, analyst_notes = '') =>
+    request(`/api/alerts/${encodeURIComponent(transactionId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ analyst_status, analyst_notes }),
+    }),
+
+  getModels: () => request('/api/models'),
+  getReportSummary: () => request('/api/reports/summary'),
+  getCsvExportUrl: () => `${API_BASE}/api/reports/export.csv`,
+
+  getSettings: () => request('/api/settings'),
+  updateSettings: (payload) =>
+    request('/api/settings', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+};

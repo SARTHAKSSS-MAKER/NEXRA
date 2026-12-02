@@ -1,5 +1,3 @@
-# Created by venv; see https://docs.python.org/3/library/venv.html
-
 # Python
 __pycache__/
 *.py[cod]
@@ -10,12 +8,18 @@ __pycache__/
 venv/
 ml/venv/
 
-# ML datasets
+# Local SQLite database
+*.db
+backend/nexra.db
+
+# Heavy ML datasets
 ml/datasets/*.csv
 
-# Trained ML models
+# Ignore heavy/unused ML artifacts, but ALLOW the 2 tiny production files for Render
 ml/models/*.pkl
 ml/models/*.joblib
+!ml/models/fraud_detection_model.pkl
+!ml/models/scaler.pkl
 
 # Jupyter
 .ipynb_checkpoints/
@@ -24,6 +28,8 @@ ml/models/*.joblib
 .env
 .env.*
 
-# Node
+# Node / Frontend
 node_modules/
+frontend/node_modules/
 dist/
+frontend/dist/

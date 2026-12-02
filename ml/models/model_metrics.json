@@ -1,0 +1,353 @@
+{
+  "model_name": "Logistic Regression (SMOTE + StandardScaler)",
+  "model_version": "v1.0",
+  "trained_at": "2026-12-02T05:51:25.246547+00:00",
+  "dataset": {
+    "source": "Kaggle Credit Card Fraud Detection (creditcard.csv)",
+    "total_clean_samples": 283726,
+    "duplicates_removed": 1081,
+    "train_samples": 226980,
+    "smote_resampled_samples": 453204,
+    "test_samples": 56746,
+    "test_fraud_cases": 95,
+    "test_legitimate_cases": 56651,
+    "fraud_rate_percent": 0.1667,
+    "feature_count": 30
+  },
+  "metrics": {
+    "accuracy": 0.973672,
+    "precision": 0.053035,
+    "recall": 0.873684,
+    "f1_score": 0.1,
+    "roc_auc": 0.962618,
+    "pr_auc": 0.675041
+  },
+  "confusion_matrix": {
+    "true_negative": 55169,
+    "false_positive": 1482,
+    "false_negative": 12,
+    "true_positive": 83,
+    "matrix": [
+      [
+        55169,
+        1482
+      ],
+      [
+        12,
+        83
+      ]
+    ]
+  },
+  "threshold_analysis": [
+    {
+      "threshold": 20,
+      "precision": 1.61,
+      "recall": 90.53,
+      "f1": 3.16,
+      "flagged_count": 5342
+    },
+    {
+      "threshold": 30,
+      "precision": 2.61,
+      "recall": 88.42,
+      "f1": 5.06,
+      "flagged_count": 3222
+    },
+    {
+      "threshold": 40,
+      "precision": 3.85,
+      "recall": 87.37,
+      "f1": 7.37,
+      "flagged_count": 2156
+    },
+    {
+      "threshold": 50,
+      "precision": 5.3,
+      "recall": 87.37,
+      "f1": 10.0,
+      "flagged_count": 1565
+    },
+    {
+      "threshold": 60,
+      "precision": 7.11,
+      "recall": 87.37,
+      "f1": 13.14,
+      "flagged_count": 1168
+    },
+    {
+      "threshold": 70,
+      "precision": 9.96,
+      "recall": 87.37,
+      "f1": 17.89,
+      "flagged_count": 833
+    },
+    {
+      "threshold": 80,
+      "precision": 14.14,
+      "recall": 85.26,
+      "f1": 24.25,
+      "flagged_count": 573
+    },
+    {
+      "threshold": 90,
+      "precision": 20.0,
+      "recall": 84.21,
+      "f1": 32.32,
+      "flagged_count": 400
+    },
+    {
+      "threshold": 95,
+      "precision": 28.04,
+      "recall": 80.0,
+      "f1": 41.53,
+      "flagged_count": 271
+    }
+  ],
+  "feature_names": [
+    "Time",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "Amount"
+  ],
+  "feature_importance": [
+    {
+      "feature": "Amount",
+      "coefficient": 1.7332,
+      "abs_weight": 1.7332,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "V14",
+      "coefficient": -1.6152,
+      "abs_weight": 1.6152,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V1",
+      "coefficient": 1.5217,
+      "abs_weight": 1.5217,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "V10",
+      "coefficient": -1.3941,
+      "abs_weight": 1.3941,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V4",
+      "coefficient": 1.3023,
+      "abs_weight": 1.3023,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "V12",
+      "coefficient": -1.29,
+      "abs_weight": 1.29,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V5",
+      "coefficient": 0.9813,
+      "abs_weight": 0.9813,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "V17",
+      "coefficient": -0.9114,
+      "abs_weight": 0.9114,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V20",
+      "coefficient": -0.7569,
+      "abs_weight": 0.7569,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V11",
+      "coefficient": 0.6695,
+      "abs_weight": 0.6695,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "V2",
+      "coefficient": 0.6576,
+      "abs_weight": 0.6576,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "V9",
+      "coefficient": -0.6472,
+      "abs_weight": 0.6472,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V6",
+      "coefficient": -0.6329,
+      "abs_weight": 0.6329,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V22",
+      "coefficient": 0.5886,
+      "abs_weight": 0.5886,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "V16",
+      "coefficient": -0.584,
+      "abs_weight": 0.584,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V8",
+      "coefficient": -0.5749,
+      "abs_weight": 0.5749,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V7",
+      "coefficient": -0.5161,
+      "abs_weight": 0.5161,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V3",
+      "coefficient": 0.4973,
+      "abs_weight": 0.4973,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "V19",
+      "coefficient": 0.4206,
+      "abs_weight": 0.4206,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "V23",
+      "coefficient": 0.3757,
+      "abs_weight": 0.3757,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "V13",
+      "coefficient": -0.3529,
+      "abs_weight": 0.3529,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V26",
+      "coefficient": -0.3451,
+      "abs_weight": 0.3451,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V18",
+      "coefficient": -0.3418,
+      "abs_weight": 0.3418,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V15",
+      "coefficient": -0.2655,
+      "abs_weight": 0.2655,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "Time",
+      "coefficient": -0.2577,
+      "abs_weight": 0.2577,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V28",
+      "coefficient": 0.2164,
+      "abs_weight": 0.2164,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "V24",
+      "coefficient": 0.2019,
+      "abs_weight": 0.2019,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "V21",
+      "coefficient": 0.146,
+      "abs_weight": 0.146,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "V25",
+      "coefficient": -0.1451,
+      "abs_weight": 0.1451,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "V27",
+      "coefficient": -0.1392,
+      "abs_weight": 0.1392,
+      "direction": "decreases_risk"
+    }
+  ],
+  "background_mean": [
+    -1.5226362969147622e-16,
+    6.6990988392220214e-18,
+    -1.2020812870379702e-17,
+    8.51474244985229e-18,
+    -2.6545961755421843e-17,
+    1.3398197678444043e-17,
+    -1.1019078464514726e-17,
+    -8.452134049485727e-18,
+    7.513008043987314e-19,
+    8.0138752469198e-18,
+    6.761707239588582e-18,
+    2.0159904918032624e-17,
+    1.001734405864975e-18,
+    4.1321544241930224e-18,
+    -1.9408604113633892e-17,
+    2.00346881172995e-18,
+    -1.975295031564998e-17,
+    -2.5043360146624376e-19,
+    3.506070420527413e-18,
+    1.8782520109968285e-17,
+    -6.636490438855461e-18,
+    2.504336014662438e-18,
+    -4.507804826392388e-18,
+    3.2556368190611692e-18,
+    -6.761707239588582e-18,
+    4.257371224926145e-18,
+    -1.71547017004377e-17,
+    3.0052032175949256e-18,
+    2.504336014662438e-18,
+    7.48796468384069e-17
+  ],
+  "intercept": -3.881860168921001
+}
