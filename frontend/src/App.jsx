@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { nexraApi } from './api';
 import Dashboard from './pages/Dashboard';
+import Transactions from './pages/Transactions';
+import Alerts from './pages/Alerts';
+import Models from './pages/Models';
 
 const NAV_ITEMS = [
   {
     id: 'command',
-    label: 'Command Center',
+    label: 'Overview',
     shortLabel: 'Overview',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -15,7 +18,7 @@ const NAV_ITEMS = [
   },
   {
     id: 'scanner',
-    label: 'Transaction Scanner',
+    label: 'Scanner',
     shortLabel: 'Scanner',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -25,7 +28,7 @@ const NAV_ITEMS = [
   },
   {
     id: 'alerts',
-    label: 'Alert Queue',
+    label: 'Alerts',
     shortLabel: 'Alerts',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -36,7 +39,7 @@ const NAV_ITEMS = [
   {
     id: 'models',
     label: 'Model & Rules',
-    shortLabel: 'Model',
+    shortLabel: 'Rules',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -46,22 +49,19 @@ const NAV_ITEMS = [
   },
 ];
 
-function ComingNextCard({ title, description, stepTag }) {
-  return (
-    <div className="nexra-card rounded-2xl p-6 sm:p-8 text-center">
-      <span className="inline-block rounded-full bg-[#8E4F8B]/25 px-3 py-1 font-mono text-xs font-semibold text-[#D8B4D8] ring-1 ring-[#D8B4D8]/30">
-        {stepTag}
-      </span>
-      <h2 className="mt-3 text-xl font-bold text-[#F7EFF7]">{title}</h2>
-      <p className="mx-auto mt-2 max-w-md text-sm text-[#A89888]">{description}</p>
-    </div>
-  );
-}
-
 export default function App() {
   const [activeTab, setActiveTab] = useState('command');
   const [apiOnline, setApiOnline] = useState(null);
   const [pendingAlerts, setPendingAlerts] = useState(0);
+
+  const refreshPendingAlerts = useCallback(async () => {
+    try {
+      const dash = await nexraApi.getDashboard();
+      setPendingAlerts(dash?.pending_alerts || 0);
+    } catch {
+      // Ignore if backend is momentarily offline
+    }
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -74,12 +74,13 @@ export default function App() {
       }
     }
     checkStatus();
+    refreshPendingAlerts();
     const timer = setInterval(checkStatus, 30000);
     return () => {
       mounted = false;
       clearInterval(timer);
     };
-  }, []);
+  }, [refreshPendingAlerts]);
 
   return (
     <div className="flex min-h-[100dvh] w-full bg-[#160D17] text-[#F7EFF7]">
@@ -147,7 +148,7 @@ export default function App() {
             </span>
           </div>
           <p className="mt-1.5 font-mono text-[10px] text-[#A89888]/80">
-            LogReg · SMOTE · Linear SHAP
+            Fraud Detection v2.0
           </p>
         </div>
       </aside>
@@ -182,7 +183,7 @@ export default function App() {
           </span>
         </header>
 
-        {/* Page Content (Extra bottom padding on mobile for bottom tab bar) */}
+        {/* Page Content */}
         <main className="mx-auto w-full max-w-6xl flex-1 px-3.5 py-5 pb-24 sm:px-6 sm:py-7 lg:pb-10">
           {activeTab === 'command' && (
             <Dashboard
@@ -192,31 +193,20 @@ export default function App() {
           )}
 
           {activeTab === 'scanner' && (
-            <ComingNextCard
-              stepTag="STEP 3B — UP NEXT"
-              title="Transaction Scanner & Linear SHAP"
-              description="Test real unseen credit card transactions in 1 click, upload CSV batches, inspect SHAP risk drivers, or open the optional raw V1–V28 inspector."
-            />
+            <Transactions onScanComplete={refreshPendingAlerts} />
           )}
 
           {activeTab === 'alerts' && (
-            <ComingNextCard
-              stepTag="STEP 3C — UP NEXT"
-              title="Alert Investigation Queue"
-              description="Review flagged transactions, confirm fraud or dismiss false positives with analyst notes, and watch live SQLite metrics update."
+            <Alerts
+              onAlertsUpdated={refreshPendingAlerts}
+              onNavigate={setActiveTab}
             />
           )}
 
-          {activeTab === 'models' && (
-            <ComingNextCard
-              stepTag="STEP 3D — UP NEXT"
-              title="Model Intelligence, Risk Rules & Audit Export"
-              description="Instant held-out Confusion Matrix, ROC-AUC, interactive Review/Block threshold sliders persisted in SQLite, and 1-click CSV audit report downloads."
-            />
-          )}
+          {activeTab === 'models' && <Models />}
         </main>
 
-        {/* Mobile Native-Style Sticky Bottom Navigation */}
+        {/* Mobile Sticky Bottom Navigation */}
         <nav className="fixed bottom-0 inset-x-0 z-40 grid grid-cols-4 border-t border-[#D8B4D8]/15 bg-[#1D101E]/95 px-1.5 py-1.5 backdrop-blur-lg lg:hidden">
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.id;
